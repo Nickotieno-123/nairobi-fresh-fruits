@@ -38,6 +38,7 @@ export interface UserProfile {
   address_notes: string | null;
   sms_opt_in: boolean;
   is_deleted: boolean;
+  loyalty_points: number;
   created_at: string;
 }
 
