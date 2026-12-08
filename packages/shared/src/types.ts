@@ -120,3 +120,70 @@ export interface WastageLog {
   notes: string | null;
   logged_at: string;
 }
+
+export interface Purchase {
+  id: string;
+  supplier_id: string;
+  product_id: string;
+  qty_added: number;
+  unit_buying_price: number;
+  total_cost: number;
+  expiry_date: string;
+  created_at: string;
+}
+
+export interface SmsLog {
+  id: string;
+  recipient_phone: string;
+  message_body: string;
+  purpose: SmsPurpose;
+  status: string;
+  provider_message_id: string | null;
+  created_at: string;
+}
+
+export interface ExpiringBatch48h {
+  batch_id: string;
+  batch_code: string;
+  product_id: string;
+  product_name: string;
+  category: string;
+  unit_type: UnitType;
+  current_selling_price: number;
+  qty_initial: number;
+  qty_remaining: number;
+  unit_buying_price: number;
+  stock_value_at_cost: number;
+  received_date: string;
+  expiry_date: string;
+  days_until_expiry: number;
+  status: BatchStatus;
+}
+
+export interface LowStockAlert {
+  product_id: string;
+  product_name: string;
+  category: string;
+  unit_type: UnitType;
+  total_stock_qty: number;
+  low_stock_threshold: number;
+  current_selling_price: number;
+  supplier_id: string;
+  supplier_name: string;
+  supplier_phone: string;
+  produce_specialty: string;
+}
+
+export interface DailyProfitSummary {
+  report_date: string;
+  order_count: number;
+  gross_product_revenue: number;
+  delivery_fees_collected: number;
+  total_revenue: number;
+  total_cogs: number;
+  total_delivery_cost: number;
+  order_net_profit: number;
+  total_qty_spoiled: number;
+  total_wastage_loss: number;
+  net_profit_after_wastage: number;
+}

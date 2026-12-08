@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "c00f7cff-67cd-48bb-be4a-2f105e96ce34"
+      }
+    },
+    "android": {
+      "package": "com.nickotieno.kilifresh"
+    }
+  }
+}
