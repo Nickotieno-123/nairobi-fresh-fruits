@@ -167,6 +167,11 @@ export function PaymentStatusScreen({
       setOrder(updated as Order);
 
       if (nextMethod === 'cod') {
+        supabase.functions
+          .invoke('send-sms', {
+            body: { action: 'order_update', orderId: order.id, status: 'placed' },
+          })
+          .catch(() => {});
         clearCart();
         onOrderConfirmed(order.id);
         return;

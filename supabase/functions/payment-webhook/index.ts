@@ -1,4 +1,5 @@
 import { corsHeaders } from '../_shared/cors.ts';
+import { sendOrderStatusSms } from '../_shared/africasTalking.ts';
 import { createServiceClient, getAuthenticatedUser } from '../_shared/supabaseAdmin.ts';
 
 async function verifyPaystackSignature(rawBody: string, signature: string | null): Promise<boolean> {
@@ -86,6 +87,14 @@ Deno.serve(async (req) => {
 
       if (updateErr) throw updateErr;
 
+      if (outcome === 'paid') {
+        try {
+          await sendOrderStatusSms(supabase, existing.order_id, 'placed');
+        } catch {
+          // Non-fatal SMS dispatch failure
+        }
+      }
+
       return new Response(JSON.stringify({ ok: true, status: outcome }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -106,11 +115,21 @@ Deno.serve(async (req) => {
       const event = payload?.event as string | undefined;
       if (ref) {
         const status = event === 'charge.success' ? 'paid' : 'failed';
-        await supabase
+        const { data: updatedPay } = await supabase
           .from('payments')
           .update({ status, raw_webhook_payload: payload })
           .eq('provider', 'paystack')
-          .eq('provider_reference', ref);
+          .eq('provider_reference', ref)
+          .select('order_id')
+          .maybeSingle();
+
+        if (status === 'paid' && updatedPay?.order_id) {
+          try {
+            await sendOrderStatusSms(supabase, updatedPay.order_id, 'placed');
+          } catch {
+            // Non-fatal SMS dispatch failure
+          }
+        }
       }
 
       return new Response(JSON.stringify({ received: true }), {
@@ -133,11 +152,21 @@ Deno.serve(async (req) => {
         state === 'COMPLETE' ? 'paid' : state === 'FAILED' ? 'failed' : null;
 
       if (status && payload?.invoice_id) {
-        await supabase
+        const { data: updatedPay } = await supabase
           .from('payments')
           .update({ status, raw_webhook_payload: payload })
           .eq('provider', 'intasend')
-          .eq('provider_reference', payload.invoice_id);
+          .eq('provider_reference', payload.invoice_id)
+          .select('order_id')
+          .maybeSingle();
+
+        if (status === 'paid' && updatedPay?.order_id) {
+          try {
+            await sendOrderStatusSms(supabase, updatedPay.order_id, 'placed');
+          } catch {
+            // Non-fatal SMS dispatch failure
+          }
+        }
       }
 
       return new Response(JSON.stringify({ received: true }), {
@@ -158,11 +187,21 @@ Deno.serve(async (req) => {
             : null;
 
       if (status && paypalOrderId) {
-        await supabase
+        const { data: updatedPay } = await supabase
           .from('payments')
           .update({ status, raw_webhook_payload: payload })
           .eq('provider', 'paypal')
-          .eq('provider_reference', paypalOrderId);
+          .eq('provider_reference', paypalOrderId)
+          .select('order_id')
+          .maybeSingle();
+
+        if (status === 'paid' && updatedPay?.order_id) {
+          try {
+            await sendOrderStatusSms(supabase, updatedPay.order_id, 'placed');
+          } catch {
+            // Non-fatal SMS dispatch failure
+          }
+        }
       }
 
       return new Response(JSON.stringify({ received: true }), {

@@ -9,12 +9,14 @@ import {
   type WastageReason,
 } from '@nairobi-fruits/shared';
 import { supabase } from '../lib/supabase';
+import type { SmsDraft } from './SmsCenterPage';
 
 interface ExpiryWastagePageProps {
   onDataChanged: () => void;
+  onSendClearanceSms?: (draft: SmsDraft) => void;
 }
 
-export function ExpiryWastagePage({ onDataChanged }: ExpiryWastagePageProps) {
+export function ExpiryWastagePage({ onDataChanged, onSendClearanceSms }: ExpiryWastagePageProps) {
   const [expiring, setExpiring] = useState<ExpiringBatch48h[]>([]);
   const [allBatches, setAllBatches] = useState<InventoryBatch[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -95,7 +97,13 @@ export function ExpiryWastagePage({ onDataChanged }: ExpiryWastagePageProps) {
     );
   };
 
-  const handleSaveDiscount = async (e: React.FormEvent) => {
+  const buildClearanceDraft = (batch: ExpiringBatch48h, priceKes: number): SmsDraft => ({
+    purpose: 'clearance_promo',
+    zone: 'all',
+    message: `FLASH DEAL! Fresh ${batch.product_name} now ${formatKes(priceKes)}/${batch.unit_type} (was ${formatKes(Number(batch.current_selling_price))}). Only ${batch.qty_remaining} ${batch.unit_type} left! Order in Kileleshwa, Kilimani & Lavington today.`,
+  });
+
+  const handleSaveDiscount = async (e: React.FormEvent, launchSms = false) => {
     e.preventDefault();
     if (!discountTarget) return;
     setSavingDiscount(true);
@@ -111,12 +119,23 @@ export function ExpiryWastagePage({ onDataChanged }: ExpiryWastagePageProps) {
         .eq('id', discountTarget.product_id);
       if (updErr) throw updErr;
 
+      const targetBatch = discountTarget;
+      const smsMessage = clearanceNote.trim() || buildClearanceDraft(targetBatch, price).message;
+
       setBanner(
-        `Updated ${discountTarget.product_name} selling price to ${formatKes(price)}/${discountTarget.unit_type}. Phase 3 will dispatch "${clearanceNote.slice(0, 60)}..." via Africa's Talking Bulk SMS.`,
+        `Updated ${targetBatch.product_name} selling price to ${formatKes(price)}/${targetBatch.unit_type}.`,
       );
       setDiscountTarget(null);
       await loadData();
       onDataChanged();
+
+      if (launchSms && onSendClearanceSms) {
+        onSendClearanceSms({
+          purpose: 'clearance_promo',
+          zone: 'all',
+          message: smsMessage,
+        });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not update discount price');
     } finally {
@@ -280,14 +299,30 @@ export function ExpiryWastagePage({ onDataChanged }: ExpiryWastagePageProps) {
 
                   <div className="flex flex-wrap gap-2">
                     {!expired && (
-                      <button
-                        type="button"
-                        onClick={() => openDiscountModal(b)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700"
-                      >
-                        <Tag className="w-3.5 h-3.5" />
-                        Quick Discount Price
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => openDiscountModal(b)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700"
+                        >
+                          <Tag className="w-3.5 h-3.5" />
+                          Quick Discount Price
+                        </button>
+                        {onSendClearanceSms && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onSendClearanceSms(
+                                buildClearanceDraft(b, Number(b.current_selling_price)),
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800"
+                          >
+                            <Megaphone className="w-3.5 h-3.5" />
+                            Send Clearance SMS
+                          </button>
+                        )}
+                      </>
                     )}
                     <button
                       type="button"
@@ -416,7 +451,7 @@ export function ExpiryWastagePage({ onDataChanged }: ExpiryWastagePageProps) {
               <div>
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1">
                   <Megaphone className="w-3.5 h-3.5 text-amber-600" />
-                  Clearance SMS Draft (Phase 3 Africa&apos;s Talking Hook)
+                  Clearance SMS Message (Africa&apos;s Talking)
                 </label>
                 <textarea
                   rows={3}
@@ -426,7 +461,7 @@ export function ExpiryWastagePage({ onDataChanged }: ExpiryWastagePageProps) {
                 />
               </div>
 
-              <div className="flex justify-end gap-2">
+              <div className="flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setDiscountTarget(null)}
@@ -439,8 +474,19 @@ export function ExpiryWastagePage({ onDataChanged }: ExpiryWastagePageProps) {
                   disabled={savingDiscount}
                   className="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700"
                 >
-                  {savingDiscount ? 'Updating...' : 'Apply Discount Price'}
+                  {savingDiscount ? 'Updating...' : 'Apply Discount Only'}
                 </button>
+                {onSendClearanceSms && (
+                  <button
+                    type="button"
+                    disabled={savingDiscount}
+                    onClick={(e) => handleSaveDiscount(e, true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800"
+                  >
+                    <Megaphone className="w-4 h-4" />
+                    Apply &amp; Send Clearance SMS
+                  </button>
+                )}
               </div>
             </form>
           </div>

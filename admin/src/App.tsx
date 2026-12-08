@@ -7,12 +7,15 @@ import { CatalogPage } from './pages/CatalogPage';
 import { ExpiryWastagePage } from './pages/ExpiryWastagePage';
 import { LowStockPage } from './pages/LowStockPage';
 import { OrdersDispatchPage } from './pages/OrdersDispatchPage';
+import { ProfitReportsPage } from './pages/ProfitReportsPage';
 import { RestockPage } from './pages/RestockPage';
+import { SmsCenterPage, type SmsDraft } from './pages/SmsCenterPage';
 
 function AdminShell() {
   const { loading, isAdmin } = useAdminAuth();
   const [activeTab, setActiveTab] = useState<AdminTab>('dispatch');
   const [restockProductId, setRestockProductId] = useState<string | null>(null);
+  const [smsDraft, setSmsDraft] = useState<SmsDraft | null>(null);
   const [badges, setBadges] = useState({
     pendingOrders: 0,
     expiring48h: 0,
@@ -56,7 +59,15 @@ function AdminShell() {
   return (
     <AdminLayout activeTab={activeTab} onSelectTab={setActiveTab} badges={badges}>
       {activeTab === 'dispatch' && <OrdersDispatchPage onDataChanged={refreshBadges} />}
-      {activeTab === 'expiry' && <ExpiryWastagePage onDataChanged={refreshBadges} />}
+      {activeTab === 'expiry' && (
+        <ExpiryWastagePage
+          onDataChanged={refreshBadges}
+          onSendClearanceSms={(draft) => {
+            setSmsDraft(draft);
+            setActiveTab('sms');
+          }}
+        />
+      )}
       {activeTab === 'low_stock' && (
         <LowStockPage
           onGoToRestock={(productId) => {
@@ -72,6 +83,10 @@ function AdminShell() {
         />
       )}
       {activeTab === 'catalog' && <CatalogPage onDataChanged={refreshBadges} />}
+      {activeTab === 'reports' && <ProfitReportsPage />}
+      {activeTab === 'sms' && (
+        <SmsCenterPage initialDraft={smsDraft} onClearDraft={() => setSmsDraft(null)} />
+      )}
     </AdminLayout>
   );
 }

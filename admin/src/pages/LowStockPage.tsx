@@ -59,17 +59,20 @@ export function LowStockPage({ onGoToRestock }: LowStockPageProps) {
 
   const handleLogReorder = async () => {
     if (!reorderItem) return;
-    const { error: logErr } = await supabase.from('sms_logs').insert({
-      recipient_phone: reorderItem.supplier_phone,
-      message_body: reorderMsg,
-      purpose: 'supplier_reorder',
-      status: 'queued',
+    setError(null);
+    const { data, error: fnErr } = await supabase.functions.invoke('send-sms', {
+      body: {
+        action: 'single',
+        phone: reorderItem.supplier_phone,
+        message: reorderMsg,
+        purpose: 'supplier_reorder',
+      },
     });
-    if (logErr) {
-      setError(logErr.message);
+    if (fnErr || data?.error) {
+      setError(fnErr?.message ?? data?.error ?? 'Failed to send reorder SMS');
     } else {
       setLoggedMsg(
-        `Reorder request logged for ${reorderItem.supplier_name} (${reorderItem.supplier_phone}).`,
+        `Reorder SMS (${data.mode}) sent to ${reorderItem.supplier_name} (${reorderItem.supplier_phone}).`,
       );
     }
   };

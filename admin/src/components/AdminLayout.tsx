@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
-  BellRing,
+  BarChart3,
   Boxes,
   Clock,
   Leaf,
   LogOut,
   Menu,
+  MessageSquareText,
   PackagePlus,
   ShoppingBag,
   X,
@@ -18,7 +19,9 @@ export type AdminTab =
   | 'expiry'
   | 'low_stock'
   | 'restock'
-  | 'catalog';
+  | 'catalog'
+  | 'reports'
+  | 'sms';
 
 interface AdminLayoutProps {
   activeTab: AdminTab;
@@ -77,6 +80,16 @@ export function AdminLayout({
       id: 'catalog',
       label: 'Fruits & Suppliers',
       icon: Boxes,
+    },
+    {
+      id: 'reports',
+      label: 'Profit & Spoilage',
+      icon: BarChart3,
+    },
+    {
+      id: 'sms',
+      label: 'Bulk SMS Center',
+      icon: MessageSquareText,
     },
   ];
 
@@ -159,11 +172,6 @@ export function AdminLayout({
         </nav>
 
         <div className="p-4 border-t border-slate-100 space-y-3">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 text-xs text-slate-600">
-            <BellRing className="w-4 h-4 text-emerald-700 shrink-0" />
-            <span>Phase 3 adds Profit Reports &amp; Africa&apos;s Talking Bulk SMS</span>
-          </div>
-
           <div className="flex items-center justify-between px-2">
             <div className="min-w-0">
               <p className="text-xs font-bold text-slate-900 truncate">{profile?.full_name}</p>

@@ -1,11 +1,4 @@
-import { corsHeaders } from '../_shared/cors.ts';
+import { handleSendSms } from '../send-sms/index.ts';
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-  return new Response(
-    JSON.stringify({ message: 'Africa\'s Talking SMS endpoint scaffolded for Phase 3' }),
-    { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-  );
-});
+// Keep legacy stub route forwarding to send-sms handler without duplicating logic
+Deno.serve(handleSendSms);

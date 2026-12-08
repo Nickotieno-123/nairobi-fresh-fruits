@@ -153,6 +153,15 @@ export function OrdersDispatchPage({ onDataChanged }: OrdersDispatchPageProps) {
       const { error: updErr } = await supabase.from('orders').update(patch).eq('id', orderId);
       if (updErr) throw updErr;
 
+      // Automated Transactional SMS on dispatch & delivery
+      if (nextStatus === 'dispatched' || nextStatus === 'delivered') {
+        supabase.functions
+          .invoke('send-sms', {
+            body: { action: 'order_update', orderId, status: nextStatus },
+          })
+          .catch(() => {});
+      }
+
       await loadOrders();
       onDataChanged();
     } catch (err) {
