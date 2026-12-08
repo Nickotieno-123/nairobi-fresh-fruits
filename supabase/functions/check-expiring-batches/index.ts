@@ -1,0 +1,11 @@
+import { corsHeaders } from '../_shared/cors.ts';
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+  return new Response(
+    JSON.stringify({ message: 'Batch expiry scanner scaffolded for Phase 2' }),
+    { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+  );
+});

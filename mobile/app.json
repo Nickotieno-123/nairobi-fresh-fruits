@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Nairobi Fresh Fruits",
+    "slug": "nairobi-fresh-fruits",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "nairobifreshfruits",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ke.co.freshfruits.app",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "ke.co.freshfruits.app",
+      "versionCode": 1,
+      "permissions": []
+    },
+    "plugins": []
+  }
+}

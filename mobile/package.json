@@ -1,0 +1,30 @@
+{
+  "name": "@nairobi-fruits/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^14.0.4",
+    "@nairobi-fruits/shared": "*",
+    "@react-native-async-storage/async-storage": "2.1.0",
+    "@supabase/supabase-js": "^2.47.10",
+    "expo": "~52.0.0",
+    "expo-linking": "~7.0.3",
+    "expo-status-bar": "~2.0.0",
+    "expo-web-browser": "~14.0.1",
+    "react": "18.3.1",
+    "react-native": "0.76.5",
+    "react-native-safe-area-context": "4.12.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@types/react": "~18.3.12",
+    "typescript": "^5.6.3"
+  }
+}
