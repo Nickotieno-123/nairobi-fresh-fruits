@@ -95,16 +95,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     if (error) throw error;
 
-    if (data.user) {
-      await supabase
-        .from('users')
-        .update({
-          full_name: params.fullName.trim(),
-          phone: params.phone.trim(),
-          delivery_zone: params.deliveryZone,
-          address_notes: params.addressNotes?.trim() ?? null,
-        })
-        .eq('id', data.user.id);
+    if (data.user && data.session) {
+      const { error: profileError } = await supabase.rpc('complete_customer_signup', {
+        p_full_name: params.fullName.trim(),
+        p_phone: params.phone.trim(),
+        p_default_zone: params.deliveryZone,
+      });
+      if (profileError) throw profileError;
+
+      if (params.addressNotes?.trim()) {
+        const { error: addressError } = await supabase
+          .from('users')
+          .update({ address_notes: params.addressNotes.trim() })
+          .eq('id', data.user.id);
+        if (addressError) throw addressError;
+      }
 
       await loadProfile(data.user.id);
     }

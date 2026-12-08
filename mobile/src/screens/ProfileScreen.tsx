@@ -93,6 +93,10 @@ export function ProfileScreen({ onRequireAuth }: ProfileScreenProps) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.heading}>Delivery Profile</Text>
+      <View style={styles.pointsCard}>
+        <Text style={styles.pointsLabel}>Loyalty Points</Text>
+        <Text style={styles.pointsValue}>{profile?.loyalty_points ?? 0}</Text>
+      </View>
 
       <Text style={styles.label}>Full Name</Text>
       <TextInput style={styles.input} value={fullName} onChangeText={setFullName} />
@@ -161,6 +165,18 @@ const styles = StyleSheet.create({
   },
   primaryText: { color: '#fff', fontWeight: '700' },
   heading: { fontSize: 22, fontWeight: '800', color: COLORS.text, marginBottom: 12 },
+  pointsCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  pointsLabel: { fontSize: 14, fontWeight: '600', color: COLORS.textMuted },
+  pointsValue: { fontSize: 20, fontWeight: '800', color: COLORS.primary },
   label: { fontSize: 13, fontWeight: '600', color: COLORS.text, marginTop: 12, marginBottom: 6 },
   input: {
     backgroundColor: COLORS.surface,

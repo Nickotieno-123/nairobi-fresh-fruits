@@ -17,6 +17,11 @@
       "versionCode": 1,
       "permissions": []
     },
-    "plugins": []
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "b1dc39f3-c440-46df-9d57-5bc83ce49505"
+      }
+    }
   }
 }
