@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "scheme": "nairobifreshfruits",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "ke.co.freshfruits.app",
